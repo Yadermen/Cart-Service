@@ -1,0 +1,12 @@
+Django==5.1.4
+django-cors-headers==4.6.0
+djangorestframework==3.15.2
+djangorestframework_simplejwt==5.4.0
+drf-spectacular==0.28.0
+pillow==11.1.0
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+phonenumbers==8.13.52
+Faker==33.3.1
+
+gunicorn==23.0.0

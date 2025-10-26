@@ -1,0 +1,84 @@
+  services:
+    postgres_db:
+      image: postgres:13
+      container_name: postgres_db
+      volumes:
+        - postgres_data:/var/lib/postgresql/data
+        - ./init-db:/docker-entrypoint-initdb.d
+      ports:
+        - "5432:5432"
+      env_file:
+        - ./.env
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -d main_db -U main_user"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+
+    users_service:
+      build:
+        context: ./users
+        dockerfile: Dockerfile
+      depends_on:
+        postgres_db:
+          condition: service_healthy
+      environment:
+        DATABASE_URL: ${DATABASE_URL}
+      ports:
+        - "8000:9000"
+      volumes:
+        - ./users:/app
+      env_file:
+        - ./.env
+
+    products_service:
+      build:
+        context: ./products_service
+        dockerfile: Dockerfile
+      depends_on:
+        postgres_db:
+          condition: service_healthy
+      environment:
+        DATABASE_URL: ${DATABASE_URL}
+      ports:
+        - "9003:80"
+      volumes:
+        - ./products_service:/app
+        - ./products_service/alembic:/app/alembic
+      env_file:
+        - ./.env
+
+    cart_service:
+      build:
+        context: ./cart_service
+        dockerfile: Dockerfile
+      depends_on:
+        postgres_db:
+          condition: service_healthy
+      environment:
+        DATABASE_URL: ${DATABASE_URL}
+      ports:
+        - "9001:80"
+      volumes:
+        - ./cart_service:/app
+      env_file:
+        - ./.env
+
+    favorites_service:
+      build:
+        context: ./favorites_service
+        dockerfile: Dockerfile
+      depends_on:
+        postgres_db:
+          condition: service_healthy
+      environment:
+        DATABASE_URL: ${DATABASE_URL}
+      ports:
+        - "9002:80"
+      volumes:
+        - ./favorites_service:/app
+      env_file:
+        - ./.env
+
+  volumes:
+    postgres_data:
